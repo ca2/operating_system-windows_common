@@ -6,21 +6,12 @@
 //
 #include "platform.h"
 #include "compress.h"
-#include "acme/exception/interface_only.h"
 #include "acme/filesystem/filesystem/directory_system.h"
-#include "acme/platform/scoped_restore.h"
 #include "acme/_operating_system.h"
-#include "acme/operating_system/windows_common/com/bstring.h"
-#include "acme/operating_system/windows_common/com/comptr.h"
-#include "acme/operating_system/windows_common/com/variant.h"
-#include "acme/operating_system/windows_common/com/hresult_exception.h"
-#include <Shldisp.h>
-#if defined(__REACTOS__)
 #include "folder_zip/_.h"
 #include "folder_zip/folder.h"
 #include "acme/filesystem/filesystem/file_system.h"
 #include "acme/filesystem/filesystem/listing.h"
-#endif
 
 
 namespace windows_common
@@ -41,138 +32,83 @@ namespace windows_common
 
             void compress::unzip(const ::file::path& pathFolder, const ::payload& payloadZip)
             {
-#if defined(__REACTOS__)
-                // Shell CopyHere is asynchronous and may display a Windows copy dialog.
-                // Extract synchronously so dependencies and launching see completed files.
-                ::pointer<::folder_zip::folder> archive;
-                construct_newø(archive);
-                archive->open_for_reading(file_system()->get_reader(payloadZip));
-                ::file::listing_base entries;
-                entries.m_bRecursive = true;
-                archive->enumerate(entries);
-                if (entries.is_empty())
-                    throw ::exception(error_failed, "The ZIP archive contains no entries.");
-                directory_system()->create(pathFolder);
-                information() << "Extracting ZIP synchronously: " << payloadZip.as_file_path();
-                for (const auto& entry : entries)
+                ::string operation = "initialize ZIP extraction";
+                ::string currentEntry;
+                try
                 {
-                    ::string relative(entry);
-                    relative.replace_with("/", "\\");
-                    ::string_array_base parts;
-                    parts.explode("/", relative);
-                    if (relative.begins("/") || relative.contains(":") || parts.contains("..") || parts.contains("."))
-                        throw ::exception(error_failed, "Unsafe ZIP entry: " + relative);
-                    for (const auto& part : parts)
+                    // Shell CopyHere is asynchronous and may display a Windows copy dialog.
+                    // Extract synchronously so dependencies and launching see completed files.
+                    ::pointer<::folder_zip::folder> archive;
+                    construct_newø(archive);
+                    operation = "open ZIP archive";
+                    archive->open_for_reading(file_system()->get_reader(payloadZip));
+                    ::file::listing_base entries;
+                    entries.m_bRecursive = true;
+                    operation = "read ZIP directory";
+                    archive->enumerate(entries);
+                    if (entries.is_empty())
+                        throw ::exception(error_failed, "The ZIP archive contains no entries.");
+                    operation = "create extraction directory";
+                    directory_system()->create(pathFolder);
+                    information() << "Extracting ZIP synchronously: " << payloadZip.as_file_path();
+                    for (const auto& entry : entries)
                     {
-                        // Win32 normalizes trailing dots/spaces, including disguised '..' components.
-                        if (part.ends(".") || part.ends(" "))
+                        ::string relative(entry);
+                        relative.replace_with("/", "\\");
+                        ::string_array_base parts;
+                        parts.explode("/", relative);
+                        if (relative.begins("/") || relative.contains(":") || parts.contains("..") || parts.contains("."))
                             throw ::exception(error_failed, "Unsafe ZIP entry: " + relative);
+                        for (const auto& part : parts)
+                        {
+                            // Win32 normalizes trailing dots/spaces, including disguised '..' components.
+                            if (part.ends(".") || part.ends(" "))
+                                throw ::exception(error_failed, "Unsafe ZIP entry: " + relative);
+                        }
+                        currentEntry = relative;
+                        operation = "extract ZIP entry";
+                        const auto destination = pathFolder / relative;
+                        if (relative.ends("/") || (entry.is_folder() && !relative.case_insensitive_ends(".zip")))
+                        {
+                            directory_system()->create(destination);
+                            continue;
+                        }
+                        ::memory contents;
+                        archive->extract(contents, entry);
+                        if (contents.size() != entry.m_iSize)
+                            throw ::exception(error_failed, "Incomplete ZIP entry: " + relative);
+                        operation = "create destination directory";
+                        directory_system()->create(destination.folder());
+                        // Also create empty files such as operating_system_packages.txt.
+                        operation = "replace destination file";
+                        file_system()->put_block(destination, contents);
+                        operation = "verify replaced file";
+                        if (!(file_system()->as_memory(destination) == contents))
+                            throw ::exception(error_failed, "The extracted file does not match the archive bytes.");
+                        operation = "set extracted file timestamp";
+                        file_system()->set_modification_time(destination, archive->get_modification_time());
                     }
-                    const auto destination = pathFolder / relative;
-                    if (relative.ends("/") || (entry.is_folder() && !relative.case_insensitive_ends(".zip")))
-                    {
-                        directory_system()->create(destination);
-                        continue;
-                    }
-                    ::memory contents;
-                    archive->extract(contents, entry);
-                    if (contents.size() != entry.m_iSize)
-                        throw ::exception(error_failed, "Incomplete ZIP entry: " + relative);
-                    directory_system()->create(destination.folder());
-                    // Also create empty files such as operating_system_packages.txt.
-                    file_system()->put_block(destination, contents);
-                    file_system()->set_modification_time(destination, archive->get_modification_time());
+                    information() << "ZIP extraction completed: " << entries.size() << " entries.";
+                    return;
                 }
-                information() << "ZIP extraction completed: " << entries.size() << " entries.";
-                return;
-#else
-                // Declare the guard first so all COM owners are destroyed before COM teardown.
-                defer_throw_hresult(::CoInitialize(nullptr));
-                at_end_of_scope
+                catch (const ::exception& exception)
                 {
-                    ::CoUninitialize();
-                };
-
-                comptr<IShellDispatch> pISD;
-
-                comptr<Folder> pZippedFile;
-                comptr<Folder> pDestination;
-
-                long FilesCount = 0;
-                comptr<IDispatch> pItem;
-                comptr<FolderItems> pFilesInside;
-
-                variant Options, OutFolder, InZipFile, Item;
-
-
-                directory_system()->create(pathFolder);
-
-
-                {
-
-                    HRESULT hr = pISD.CoCreateInstance(CLSID_Shell, NULL, CLSCTX_INPROC_SERVER);
-
-                    defer_throw_hresult(hr);
-
-                    bstring bstrZip(payloadZip.as_file_path().windows_path().c_str());
-
-                    InZipFile.vt = VT_BSTR;
-                    InZipFile.bstrVal = bstrZip.detach();
-                    defer_throw_hresult(pISD->NameSpace(InZipFile, &pZippedFile));
-                    if (!pZippedFile)
-                    {
-                        //pISD->Release();
-                        throw ::exception(error_failed, "pISD->NameSpace(InZipFile, &pZippedFile)");
-                    }
-
-                    bstring bstrFolder(pathFolder.windows_path().c_str());
-
-                    OutFolder.vt = VT_BSTR;
-                    OutFolder.bstrVal = bstrFolder.detach();
-                    defer_throw_hresult(pISD->NameSpace(OutFolder, &pDestination));
-                    if (!pDestination)
-                    {
-                        //pZippedFile->Release();
-                        //pISD->Release();
-                        throw ::exception(error_failed, "::acme_windows::common::node::_unzip_to_folder (1)");
-                    }
-
-                    defer_throw_hresult(pZippedFile->Items(&pFilesInside));
-                    if (!pFilesInside)
-                    {
-                        //pDestination->Release();
-                        //pZippedFile->Release();
-                        //pISD->Release();
-                        throw ::exception(error_failed, "::acme_windows::common::node::_unzip_to_folder (2)");
-                    }
-
-                    defer_throw_hresult(pFilesInside->get_Count(&FilesCount));
-                    if (FilesCount < 1)
-                    {
-                        //pFilesInside->Release();
-                        //pDestination->Release();
-                        //pZippedFile->Release();
-                        //pISD->Release();
-                        throw ::exception(error_failed, "::acme_windows::common::node::_unzip_to_folder (3)");
-                    }
-
-                    defer_throw_hresult(pFilesInside->QueryInterface(IID_IDispatch, (void**)&pItem));
-
-                    Item.vt = VT_DISPATCH;
-                    Item.pdispVal = pItem.detach();
-
-                    Options.vt = VT_I4;
-                    Options.lVal = 1024 | 512 | 16 | 4; //http://msdn.microsoft.com/en-us/library/bb787866(VS.85).aspx
-
-                    defer_throw_hresult(pDestination->CopyHere(Item, Options));
-
-                    //pItem->Release(); pItem = 0L;
-                    //pFilesInside->Release(); pFilesInside = 0L;
-                    //pDestination->Release(); pDestination = 0L;
-                    //pZippedFile->Release(); pZippedFile = 0L;
-                    //pISD->Release(); pISD = 0L;
+                    auto reason = exception.m_strMessage.has_character()
+                        ? exception.m_strMessage : exception.get_message();
+                    if ((operation == "open ZIP archive" || operation == "read ZIP directory")
+                        && !exception.m_strMessage.has_character())
+                        reason = "The archive is unreadable or is not a complete ZIP (it may be corrupt or truncated). " + reason;
+                    ::string diagnostic = "ZIP extraction failed.\nArchive: " + payloadZip.as_file_path()
+                        + "\nDestination: " + pathFolder + "\nOperation: " + operation;
+                    if (currentEntry.has_character()) diagnostic += "\nFile: " + currentEntry;
+                    diagnostic += "\nReason: " + reason;
+                    if (exception.m_strDetails.has_character()) diagnostic += "\n" + exception.m_strDetails;
+                    if (exception.estatus() == error_file_sharing_violation
+                        || exception.estatus() == error_file_access_denied)
+                        diagnostic += "\nClose Store and applications using this installation, then retry.";
+                    error() << diagnostic;
+                    throw ::exception(exception.estatus(), diagnostic);
                 }
-#endif
             }
         } // namespace compress
     } // namespace nano
