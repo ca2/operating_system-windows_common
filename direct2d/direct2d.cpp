@@ -69,7 +69,7 @@ namespace direct2d
 
       m_pdxgidevicesource = pdxgidevicesource;
 
-      m_pmutexDeviceContextDefault = node()->create_mutex();
+      m_pmutexDeviceContextDefault = create_newø<::parallelization::mutex>();;
 
    }
 
