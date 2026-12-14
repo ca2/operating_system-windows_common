@@ -71,7 +71,7 @@ namespace imaging_wic
       ::image::image_context::initialize(pparticle);
 
 
-      //constructø(m_pparticleImageSynchronization);
+      //constructø(m_pmutexImage);
 
       //if (!estatus)
       //{

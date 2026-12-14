@@ -54,7 +54,7 @@ namespace draw2d_direct2d
       //}
 
       ////return estatus;
-      //m_pmutexDeviceContext = node()->create_mutex();
+      //m_pmutexDeviceContext = create_newø<::parallelization::mutex>();
 
 
       //m_pimage32Raw = nullptr;
