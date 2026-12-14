@@ -5,10 +5,6 @@
       <UniqueIdentifier>{954ff0ad-f6ee-4de6-9851-289f58de1ba6}</UniqueIdentifier>
       <Extensions>cpp;c;cxx;rc;def;r;odl;idl;hpj;bat</Extensions>
     </Filter>
-    <Filter Include="Header Files">
-      <UniqueIdentifier>{740b13d3-bf25-4793-a3e0-4d13e3e71c4a}</UniqueIdentifier>
-      <Extensions>h;hpp;hxx;hm;inl</Extensions>
-    </Filter>
     <Filter Include="Resource Files">
       <UniqueIdentifier>{2ec8ecd0-d089-4887-98eb-a66497a4e6c3}</UniqueIdentifier>
     </Filter>
@@ -18,163 +14,157 @@
     <Filter Include="Source Files\ibl">
       <UniqueIdentifier>{cde53002-ff99-4ead-85ae-f5bc3594fe2a}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\ibl">
-      <UniqueIdentifier>{99a677c9-b707-47c7-9517-03b543f20e4c}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Header Files\gltf">
-      <UniqueIdentifier>{df932562-80fe-4c66-bedd-da5ff59bcfa4}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Source Files\gltf">
       <UniqueIdentifier>{b9f42287-7be3-4380-8dcc-485e740aaaa4}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="platform.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="_.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="approach.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="program.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="shader.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="context.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="buffer.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="object.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="assimp.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="_gpu_directx11.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="initializers.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="debug.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="swap_chain.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="physical_device.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="renderer.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="semaphore.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="offscreen_render_target_view.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="render_target_view.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="swap_chain_render_target_view.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="descriptors.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="memory_buffer.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="frame.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="device.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="fence.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="aaa_accumulation_render_pass.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="texture.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="aaa_lock.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="input_layout.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="context_object.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="pixmap.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="model_buffer.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="frame_storage.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="ibl\specular_map.h">
-      <Filter>Header Files\ibl</Filter>
+      <Filter>Source Files\ibl</Filter>
     </ClInclude>
     <ClInclude Include="ibl\equirectangular_cubemap.h">
-      <Filter>Header Files\ibl</Filter>
+      <Filter>Source Files\ibl</Filter>
     </ClInclude>
     <ClInclude Include="ibl\diffuse_irradiance_map.h">
-      <Filter>Header Files\ibl</Filter>
+      <Filter>Source Files\ibl</Filter>
     </ClInclude>
     <ClInclude Include="ibl\aaa_mipmap_cubemap_framebuffer.h">
-      <Filter>Header Files\ibl</Filter>
+      <Filter>Source Files\ibl</Filter>
     </ClInclude>
     <ClInclude Include="ibl\aaa_hdri_cube.h">
-      <Filter>Header Files\ibl</Filter>
+      <Filter>Source Files\ibl</Filter>
     </ClInclude>
     <ClInclude Include="ibl\aaa_cubemap_framebuffer.h">
-      <Filter>Header Files\ibl</Filter>
+      <Filter>Source Files\ibl</Filter>
     </ClInclude>
     <ClInclude Include="ibl\aaa_brdf_convolution_framebuffer.h">
-      <Filter>Header Files\ibl</Filter>
+      <Filter>Source Files\ibl</Filter>
     </ClInclude>
     <ClInclude Include="block.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="gltf\model.h">
-      <Filter>Header Files\gltf</Filter>
+      <Filter>Source Files\gltf</Filter>
     </ClInclude>
     <ClInclude Include="gltf\mesh.h">
-      <Filter>Header Files\gltf</Filter>
+      <Filter>Source Files\gltf</Filter>
     </ClInclude>
     <ClInclude Include="gltf\material.h">
-      <Filter>Header Files\gltf</Filter>
+      <Filter>Source Files\gltf</Filter>
     </ClInclude>
     <ClInclude Include="gltf\aaa_vertex.h">
-      <Filter>Header Files\gltf</Filter>
+      <Filter>Source Files\gltf</Filter>
     </ClInclude>
     <ClInclude Include="gltf\_constant.h">
-      <Filter>Header Files\gltf</Filter>
+      <Filter>Source Files\gltf</Filter>
     </ClInclude>
     <ClInclude Include="binding.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="window_attachment.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="command_buffer.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
     <ClInclude Include="viewport_scissor_restore.h">
-      <Filter>Header Files</Filter>
+      <Filter>Source Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
